@@ -15,3 +15,13 @@ pip install -r requirements.txt
 ```bash
 python main.py
 ```
+
+## Sentiment analysis
+
+`sentiment.py` trains a text classification model (IMDB movie review sentiment) using `tf.keras`:
+
+```bash
+python sentiment.py
+```
+
+Trains a small embedding + dense network for 5 epochs and reports test accuracy (~82%).
