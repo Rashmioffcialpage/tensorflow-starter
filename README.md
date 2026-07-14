@@ -24,4 +24,4 @@ python main.py
 python sentiment.py
 ```
 
-Trains a small embedding + dense network for 5 epochs and reports test accuracy (~82%).
+Trains a Bidirectional LSTM with dropout regularization, using early stopping on validation loss (up to 20 epochs). Reports test accuracy (~87%) and saves the trained model to `sentiment_model.keras`.
