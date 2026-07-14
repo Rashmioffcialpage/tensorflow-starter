@@ -1,37 +1,10 @@
-import re
 import sys
 
-import tensorflow as tf
-
-MAX_LEN = 200
-MODEL_PATH = "sentiment_model.keras"
-
-PAD, START, UNK, UNUSED = 0, 1, 2, 3
-
-
-def build_word_index():
-    raw_index = tf.keras.datasets.imdb.get_word_index()
-    word_index = {word: idx + 3 for word, idx in raw_index.items()}
-    return word_index
-
-
-def encode(text, word_index):
-    tokens = re.findall(r"[a-z']+", text.lower())
-    ids = [START] + [word_index.get(token, UNK) for token in tokens]
-    return ids
-
-
-def predict(model, word_index, sentences):
-    sequences = [encode(sentence, word_index) for sentence in sentences]
-    padded = tf.keras.preprocessing.sequence.pad_sequences(sequences, maxlen=MAX_LEN)
-    scores = model.predict(padded, verbose=0).flatten()
-    for sentence, score in zip(sentences, scores):
-        label = "positive" if score >= 0.5 else "negative"
-        print(f"[{label} {score:.3f}] {sentence}")
+from sentiment_lib import build_word_index, load_model, predict_scores
 
 
 def main():
-    model = tf.keras.models.load_model(MODEL_PATH)
+    model = load_model()
     word_index = build_word_index()
 
     sentences = sys.argv[1:]
@@ -42,7 +15,10 @@ def main():
             "It was okay, not great but not bad either.",
         ]
 
-    predict(model, word_index, sentences)
+    scores = predict_scores(model, word_index, sentences)
+    for sentence, score in zip(sentences, scores):
+        label = "positive" if score >= 0.5 else "negative"
+        print(f"[{label} {score:.3f}] {sentence}")
 
 
 if __name__ == "__main__":
